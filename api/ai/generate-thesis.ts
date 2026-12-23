@@ -1,18 +1,17 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { sanitizeString } from '../_lib/rateLimit.js';
-import { validateAIRequest, callAnthropic, formatMoneyForPrompt } from '../_lib/ai.js';
+import { validateAIRequest, callAnthropic, formatMoneyForPrompt, promptList, promptNum, promptStat } from '../_lib/ai.js';
 
-interface ThesisRequest {
+/** Sanitized request: only the fields the prompt uses, built by parseThesisRequest. */
+interface ThesisData {
   holdcoName: string;
   archetype: string;
-  grade: string;
+  grade: string | number;
   score: number;
   fev: number;
-  difficulty: string;
   duration: string;
   totalRounds: number;
   isFundManager: boolean;
-  isBankrupt: boolean;
   // Portfolio
   totalAcquisitions: number;
   totalSells: number;
@@ -30,7 +29,6 @@ interface ThesisRequest {
   // Operations
   turnaroundsStarted: number;
   turnaroundsSucceeded: number;
-  turnaroundsFailed: number;
   recessionAcquisitionCount: number;
   // Exits
   totalExitProceeds: number;
@@ -44,12 +42,55 @@ interface ThesisRequest {
   totalShareholderReturn: number;
   // PE fund (optional)
   fundName?: string;
-  grossMoic?: number;
-  netIrr?: number;
-  carryEarned?: number;
 }
 
-function buildThesisPrompt(data: ThesisRequest): string {
+/**
+ * Coerce every field the prompt uses. The client (generateAIThesis) sends real numbers for all
+ * stats, so promptNum leaves valid requests unchanged. Never spread the raw body in here.
+ */
+function parseThesisRequest(raw: Record<string, unknown>): ThesisData {
+  const exits = Array.isArray(raw.exitedBusinesses) ? raw.exitedBusinesses.slice(0, 5) : [];
+  return {
+    holdcoName: sanitizeString(raw.holdcoName, 50),
+    archetype: sanitizeString(raw.archetype, 40) || 'N/A',
+    grade: promptStat(raw.grade),
+    score: promptNum(raw.score),
+    fev: promptNum(raw.fev),
+    duration: sanitizeString(raw.duration, 20),
+    totalRounds: promptNum(raw.totalRounds),
+    isFundManager: Boolean(raw.isFundManager),
+    totalAcquisitions: promptNum(raw.totalAcquisitions),
+    totalSells: promptNum(raw.totalSells),
+    activeCount: promptNum(raw.activeCount),
+    platformsForged: promptNum(raw.platformsForged),
+    platformCount: promptNum(raw.platformCount),
+    tuckInCount: promptNum(raw.tuckInCount),
+    avgHoldYears: promptNum(raw.avgHoldYears),
+    peakLeverage: promptNum(raw.peakLeverage),
+    totalDistributions: promptNum(raw.totalDistributions),
+    hasRestructured: Boolean(raw.hasRestructured),
+    rolloverEquityCount: promptNum(raw.rolloverEquityCount),
+    avgMultiplePaid: promptNum(raw.avgMultiplePaid),
+    turnaroundsStarted: promptNum(raw.turnaroundsStarted),
+    turnaroundsSucceeded: promptNum(raw.turnaroundsSucceeded),
+    recessionAcquisitionCount: promptNum(raw.recessionAcquisitionCount),
+    totalExitProceeds: promptNum(raw.totalExitProceeds),
+    portfolioMoic: promptNum(raw.portfolioMoic),
+    exitedBusinesses: exits.map(e => ({
+      name: sanitizeString(e?.name, 100),
+      sector: sanitizeString(e?.sector, 50),
+      moic: promptNum(e?.moic),
+      holdYears: promptNum(e?.holdYears),
+    })),
+    sectorFocus: promptList(raw.sectorFocus, 50, 50),
+    allTimeSectorIds: promptList(raw.allTimeSectorIds, 50, 50),
+    totalInvestedCapital: promptNum(raw.totalInvestedCapital),
+    totalShareholderReturn: promptNum(raw.totalShareholderReturn),
+    fundName: sanitizeString(raw.fundName, 50),
+  };
+}
+
+function buildThesisPrompt(data: ThesisData): string {
   const name = data.holdcoName;
   const durationYears = data.totalRounds;
   const sectorCount = data.sectorFocus.length;
@@ -150,26 +191,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (await validateAIRequest(req, res)) return;
 
   try {
-    const data = req.body as ThesisRequest;
+    const raw = req.body as Record<string, unknown>;
 
-    if (!data.holdcoName || data.totalAcquisitions == null) {
+    if (!raw.holdcoName || raw.totalAcquisitions == null) {
       return res.status(400).json({ error: 'Missing required fields' });
     }
 
-    // Sanitize holdco name
-    data.holdcoName = sanitizeString(data.holdcoName, 50);
-    if (data.fundName) data.fundName = sanitizeString(data.fundName, 50);
-
-    // Sanitize exit business names
-    if (Array.isArray(data.exitedBusinesses)) {
-      data.exitedBusinesses = data.exitedBusinesses.slice(0, 5).map(e => ({
-        ...e,
-        name: sanitizeString(e.name, 100),
-        sector: sanitizeString(e.sector, 50),
-      }));
-    }
-
-    const prompt = buildThesisPrompt(data);
+    const prompt = buildThesisPrompt(parseThesisRequest(raw));
     const result = await callAnthropic(prompt, 150);
 
     if (!result.content) {

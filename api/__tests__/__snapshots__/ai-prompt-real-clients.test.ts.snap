@@ -1,0 +1,390 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`real client requests produce unchanged prompts > admin PE backfill: saved game 1`] = `
+"You are an experienced PE fund advisor writing a post-mortem analysis of a 10-year PE fund simulation game. Analyze the GP's performance.
+
+FUND: Granite Peak Capital
+GRADE: A (78/100)
+GROSS MOIC: 2.3148275x | NET IRR: 18.3% | CARRY EARNED: $21.0M
+LP SATISFACTION: 82/100 (Delighted)
+BUSINESSES: 6 at peak | ACQUISITIONS: 9 | EXITS: 6
+PLATFORMS FORGED: 1 | PEAK LEVERAGE: 3.4x
+RESTRUCTURED: Yes
+EV: $212.3M | FEV: $198.8M
+
+PE BENCHMARKS: Top quartile = 2.0x+ MOIC / 20%+ IRR. Median = 1.5-1.8x. Bottom quartile < 1.3x.
+
+Generate JSON:
+1. "overallAssessment" - 3 sentences on fund performance vs PE benchmarks. Reference MOIC, IRR, carry, LP satisfaction.
+2. "keyStrengths" - 2-3 specific strengths (deployment, exits, LP management, value creation)
+3. "areasForImprovement" - 2-3 areas to improve
+4. "specificLessons" - 2 objects with "observation", "lesson" (PE concepts: J-curve, DPI, carry), "reference" (PE thought leaders)
+5. "whatIfScenario" - 1-2 sentences on alternative strategy
+
+Be direct, reference actual numbers. Respond ONLY with valid JSON."
+`;
+
+exports[`real client requests produce unchanged prompts > admin scenario draft: filled in and blank 1`] = `
+"Write the emoji/title/tagline/description for this scenario:
+Name so far: Search Fund: The First Deal (2026 Edition)
+Mode: PE fund (LP capital, carry, fund clock)
+Length: 7 years, difficulty normal
+Sectors: Real Estate & Infrastructure, Industrial / Manufacturing, Restaurants & Food Service
+Interest rate: 11%
+Starts with: Q3 Physician Group / Multi-Specialty Practice, $1.2M EBITDA; Q4 Contract Manufacturing / CNC Machining, $0.8M EBITDA
+Scripted events: global_credit_tightening in year 2; sector_consolidation_boom in year 4
+Ranked by: cashOnCash"
+`;
+
+exports[`real client requests produce unchanged prompts > admin scenario draft: filled in and blank 2`] = `
+"Write the emoji/title/tagline/description for this scenario:
+Name so far: New Scenario
+Mode: holdco (own and compound)
+Length: 20 years, difficulty easy
+Sectors: any sector
+Starts capital-only
+Ranked by: fev"
+`;
+
+exports[`real client requests produce unchanged prompts > admin scenario draft: filled in and blank 3`] = `
+"Write the emoji/title/tagline/description for this scenario:
+Name so far: (none)
+Mode: holdco (own and compound)
+Length: ? years, difficulty ?
+Sectors: any sector
+Starts capital-only
+Ranked by: FEV"
+`;
+
+exports[`real client requests produce unchanged prompts > narrative: business update 1`] = `
+"You are narrating the ongoing story of a business in a holding company's portfolio. Write a brief story beat about what happened this year.
+
+BUSINESS: Apex Plumbing & Drain
+SECTOR: Home Services
+SUBTYPE: Physician Group / Multi-Specialty Practice
+YEAR IN PORTFOLIO: 5
+EBITDA CHANGE: +142% since acquisition
+REVENUE CHANGE: +88% since acquisition
+MARGIN CHANGE: -2.4 ppt since acquisition (now 21%)
+QUALITY: 4/5
+RECENT EVENTS: global_credit_tightening
+IMPROVEMENTS MADE: operating_playbook, management_professionalization, recurring_revenue_conversion
+IS PLATFORM: Yes, with 3 bolt-ons
+
+Write 2-3 sentences about what happened at this business this year. Include a specific detail (a person, customer, project, challenge). If margins changed significantly, weave that into the narrative (e.g., cost pressures, efficiency gains). Make it feel like a real company story. Keep it under 60 words. Respond with just the narrative text."
+`;
+
+exports[`real client requests produce unchanged prompts > narrative: event 1`] = `
+"You are a financial journalist writing a brief, dramatic narrative for a holding company simulation game. The player runs a holdco (not a PE fund) — never call it a "private equity firm". Write 2-3 sentences that bring this economic event to life with specific details and human impact.
+
+EVENT: portfolio_client_signs
+EFFECT: Revenue +12% at Apex Plumbing & Drain
+HOLDING COMPANY: O'Brien Holdings
+AFFECTED BUSINESS: Apex Plumbing & Drain (Home Services)
+PORTFOLIO: Apex Plumbing & Drain, Miller's HVAC (Ohio)
+
+CRITICAL: Use the REAL company and holdco names provided above — do NOT invent fictional business names. The story must be about Apex Plumbing & Drain. You may invent character names (people) for color but all business names must match the player's actual portfolio.
+
+Write a vivid, present-tense narrative. Keep it under 50 words. Be dramatic but professional. Respond with just the narrative text, no quotes or labels."
+`;
+
+exports[`real client requests produce unchanged prompts > narrative: year chronicle (emptyPeFund) 1`] = `
+"You are writing the annual chronicle for a private equity fund — a professional investment vehicle managing third-party capital with a fixed 10-year life. The tone should be measured, professional, and return-focused — think quarterly LP letter, not startup blog post.
+
+FUND: Test Fund I
+YEAR: 1 of 10 (Investment Period)
+
+FUND METRICS:
+- Gross MOIC: 0.46x
+- DPI: 0.00x
+- Deployed: 0%
+- Dry Powder: $60.0M
+- Hurdle Progress: $46.0M of $215.9M of 8% annual ($216M)
+- Est. Carry: $0 (below hurdle)
+- LP Sentiment: confident
+
+KEY FINANCIALS:
+- Revenue: $0
+- EBITDA: $0
+- Avg EBITDA Margin: 0%
+- Net Debt/EBITDA: 0.0x
+- Portfolio: 0 companies
+
+
+THIS YEAR'S ACTIVITY:
+Focused on organic growth and portfolio management.
+
+MARKET: Normal market conditions
+
+CONCERNS: Negative free cash flow of $-2.0M; Interest consuming Infinity% of EBITDA
+
+STRENGTHS: Conservative balance sheet
+
+NARRATIVE PHASE GUIDANCE: Write with hungry, uncertain energy. The founder is new to this — excited but unproven. Use language that conveys ambition mixed with naivety. Short sentences, forward momentum.
+
+WRITING GUIDELINES:
+- 3-4 sentences, under 80 words
+- Use PE vocabulary naturally: "portfolio companies" not "businesses", "platform" not "group", "deployment" not "spending", "dry powder" not "cash on hand", "value creation" not "improvements", "exit" not "sale"
+- Reference the fund lifecycle: deployment velocity in Years 1-5, value creation in Years 3-7, harvesting and DPI in Years 6-10
+- Never mention specific dollar amounts for carry (it changes constantly)
+- Never use exclamation marks or casual language
+- Do NOT include LP reactions or investor sentiment — that is handled separately by LP character dialogues
+- Use ONLY the exact financial figures provided above — do NOT invent, calculate, or round your own numbers
+- Do NOT mention portfolio quality ratings or scores
+- The fund has just opened. Capital is committed but undeployed. Reference the deployment mandate, deal pipeline, and the management fee clock ticking on uninvested capital.
+
+Write 3-4 sentences in an LP letter style. Keep it under 80 words. Respond with just the narrative text."
+`;
+
+exports[`real client requests produce unchanged prompts > narrative: year chronicle (familyOffice) 1`] = `
+"You are writing the annual chronicle for a family office — a generational wealth institution managing a permanent capital portfolio. This is NOT a startup holdco or PE fund. The tone should be contemplative, institutional, and legacy-focused — think stewardship, permanence, and generational wealth.
+
+FAMILY OFFICE: Test Holdco Family Office
+Year 5 of 20
+
+FAMILY OFFICE CONTEXT:
+- Starting Capital: $250.0M
+- Philanthropy Committed: $83.0M
+- Current MOIC: 0.20x
+
+KEY FINANCIALS:
+- Revenue: $60.7M
+- EBITDA: $11.9M
+- Avg EBITDA Margin: 20%
+- Net Debt/EBITDA: Net cash position
+- FCF: $6.7M
+- Portfolio: 7 companies
+
+STRATEGIC POSITION:
+- Sectors: Marketing & Advertising, Software & SaaS, Home Services, Consumer Brands, Industrial / Manufacturing, B2B Services, Healthcare Services
+- Founder Equity Value: $51.1M
+
+THIS YEAR'S ACTIVITY:
+Acquired Apex Plumbing & Drain (homeServices), Miller's HVAC (Ohio) (tuck-in, homeServices) for $6.0M total. Sold Riverside Diner (2.3x MOIC). Made 1 improvement (Professionalize Mgmt). Paid down $900
+
+MARKET: Normal market conditions
+
+
+BRIGHT SPOTS: Generating $7.4M in free cash flow; Strong 18% ROIC; Well-diversified across 7 sectors
+
+WRITING GUIDELINES:
+- Frame everything through the lens of institutional stewardship and generational permanence
+- This is a family office deploying permanent capital — not a fund with a return deadline
+- If the portfolio includes a pro sports franchise, reference it as a legacy/trophy asset
+- Lead with the most significant development (acquisition, operational progress, strategic positioning)
+- Mention specific actions taken (acquisitions by name, improvements) when available
+- Include financial context but frame it around MOIC progression and capital deployment
+- Use ONLY the exact financial figures provided above — do NOT invent, calculate, or round your own numbers
+- Do NOT mention portfolio quality ratings or scores
+- VOICE/TONE: Contemplative and institutional. This is a family office — emphasize stewardship, generational permanence, and legacy building. Avoid startup energy or scrappy holdco vibes.
+
+Write 3-4 sentences in a shareholder letter style befitting a family office annual review. Keep it under 80 words. Respond with just the narrative text."
+`;
+
+exports[`real client requests produce unchanged prompts > narrative: year chronicle (holdco) 1`] = `
+"You are writing the annual chronicle for a holding company in a business simulation. The player runs a holdco (not a PE fund). Be HONEST and balanced — acknowledge both progress and challenges.
+
+HOLDCO NAME: Test Holdco
+YEAR: 5
+
+KEY FINANCIALS:
+- Revenue: $60.7M
+- EBITDA: $11.9M
+- Avg EBITDA Margin: 20%
+- Net Debt/EBITDA: Net cash position
+- FCF: $6.7M
+- Portfolio: 7 companies
+
+STRATEGIC POSITION:
+- Sectors: Marketing & Advertising, Software & SaaS, Home Services, Consumer Brands, Industrial / Manufacturing, B2B Services, Healthcare Services
+- Shared Services: Finance & Reporting, Procurement
+- FCF/Share: $7k
+- Founder Equity Value: $51.1M
+
+THIS YEAR'S ACTIVITY:
+Acquired Apex Plumbing & Drain (homeServices), Miller's HVAC (Ohio) (tuck-in, homeServices) for $6.0M total. Sold Riverside Diner (2.3x MOIC). Made 1 improvement (Professionalize Mgmt). Paid down $900
+
+MARKET: Normal market conditions
+
+
+BRIGHT SPOTS: Generating $7.4M in free cash flow; Strong 18% ROIC; Well-diversified across 7 sectors
+
+WRITING GUIDELINES:
+- Write a BALANCED chronicle covering M&A activity, operational progress, AND financial health — not just cash and leverage
+- Lead with the most significant development this year (acquisition, exit, organic growth milestone, strategic shift)
+- Mention specific actions taken (acquisitions by name, improvements, platform building) when available
+- Include financial context but don't let it dominate — one financial reference per chronicle is enough
+- If financials are stressed, acknowledge it honestly but also note any strategic progress
+- Tone should match overall trajectory, not just one metric
+- Use ONLY the exact financial figures provided above — do NOT invent, calculate, or round your own numbers
+- Do NOT mention portfolio quality ratings or scores
+- VOICE/TONE: Write with growing confidence. The operator is learning what works, expanding their playbook. Reference pattern recognition and early wins. Optimistic but grounded.
+
+Write 3-4 sentences in a shareholder letter style. Keep it under 80 words. Respond with just the narrative text."
+`;
+
+exports[`real client requests produce unchanged prompts > narrative: year chronicle (peFund) 1`] = `
+"You are writing the annual chronicle for a private equity fund — a professional investment vehicle managing third-party capital with a fixed 10-year life. The tone should be measured, professional, and return-focused — think quarterly LP letter, not startup blog post.
+
+FUND: Test Fund I
+YEAR: 5 of 10 (Investment Period)
+
+FUND METRICS:
+- Gross MOIC: 1.05x
+- DPI: 0.15x
+- Deployed: 23%
+- Dry Powder: $60.0M
+- Hurdle Progress: $105.5M of $215.9M of 8% annual ($216M)
+- Est. Carry: $0 (below hurdle)
+- LP Sentiment: confident
+
+KEY FINANCIALS:
+- Revenue: $40.0M
+- EBITDA: $8.0M
+- Avg EBITDA Margin: 20%
+- Net Debt/EBITDA: Net cash position
+- Portfolio: 2 companies
+
+STRATEGIC POSITION:
+- Sectors: B2B Services, Healthcare Services
+
+THIS YEAR'S ACTIVITY:
+Acquired Apex Plumbing & Drain (homeServices), Miller's HVAC (Ohio) (tuck-in, homeServices) for $6.0M total. Sold Riverside Diner (2.3x MOIC). Made 1 improvement (Professionalize Mgmt). Paid down $900
+
+MARKET: Normal market conditions
+
+
+STRENGTHS: Generating $738k in free cash flow; Strong 28% ROIC
+
+NARRATIVE PHASE GUIDANCE: Write with growing confidence. The operator is learning what works, expanding their playbook. Reference pattern recognition and early wins. Optimistic but grounded.
+
+WRITING GUIDELINES:
+- 3-4 sentences, under 80 words
+- Use PE vocabulary naturally: "portfolio companies" not "businesses", "platform" not "group", "deployment" not "spending", "dry powder" not "cash on hand", "value creation" not "improvements", "exit" not "sale"
+- Reference the fund lifecycle: deployment velocity in Years 1-5, value creation in Years 3-7, harvesting and DPI in Years 6-10
+- Never mention specific dollar amounts for carry (it changes constantly)
+- Never use exclamation marks or casual language
+- Do NOT include LP reactions or investor sentiment — that is handled separately by LP character dialogues
+- Use ONLY the exact financial figures provided above — do NOT invent, calculate, or round your own numbers
+- Do NOT mention portfolio quality ratings or scores
+
+Write 3-4 sentences in an LP letter style. Keep it under 80 words. Respond with just the narrative text."
+`;
+
+exports[`real client requests produce unchanged prompts > thesis: PE fund 1`] = `
+"You are writing a concise strategy debrief for a PE fund simulation game. This is the Investment Thesis section — a 2-3 sentence analytical summary of how the player built and managed their portfolio.
+
+FUND: Granite Peak Capital Fund III
+ARCHETYPE: turnaround specialist
+GRADE: B (72/100)
+DURATION: 10 years (full game)
+
+PORTFOLIO STATS:
+- Acquisitions: 12 total, 5 ending portfolio
+- Sells/Exits: 7
+- Platforms: 2 forged, 1 active
+- Tuck-ins: 3
+- Avg hold period: 8.4yr
+- Avg multiple paid: 5.3x
+- Sectors: 2 ending (3 all-time)
+
+FINANCIALS:
+- FEV: $1.2B
+- Total invested: $20.0M
+- Total shareholder return: $1.2B
+- Portfolio MOIC: 3.42x
+- Distributions: $5.3M
+- Peak leverage: 4.7x
+
+EXITS (7 total, $48.3M proceeds) (showing top 5 of 7):
+  - Miller's HVAC #1 (Ohio) (homeServices): 1.2x MOIC, held 1yr
+  - Miller's HVAC #2 (Ohio) (homeServices): 2.2x MOIC, held 2yr
+  - Miller's HVAC #3 (Ohio) (homeServices): 3.2x MOIC, held 3yr
+  - Miller's HVAC #4 (Ohio) (homeServices): 4.2x MOIC, held 4yr
+  - Miller's HVAC #5 (Ohio) (homeServices): 5.2x MOIC, held 5yr
+
+KEY OBSERVATIONS:
+- Active seller — exited 7 of 12 acquisitions
+- Forged 2 integrated platforms
+- 3 turnarounds attempted (67% success)
+- 2 counter-cyclical acquisitions during recessions
+- Survived a restructuring event
+- Used rollover equity in 2 deals
+- 3 tuck-in acquisitions
+- $5.3M distributed to shareholders
+- Peaked at 4.7x leverage — aggressive capital structure
+- Operated across 3 sectors over time, ending with 2
+- 3.4x MOIC — exceptional capital efficiency
+- Avg hold of 8.4yr despite 7 exits — patient seller
+
+WRITING RULES:
+- Write exactly 2-3 sentences. Under 85 words total.
+- Be SPECIFIC and ACCURATE — reference actual numbers from the data above. Do not contradict the data.
+- If the player sold businesses, acknowledge the exits. If they never sold, note the permanent hold approach. Do NOT claim "never sold" when exits clearly happened.
+- Capture the defining strategic narrative: what made this run distinctive? Was it the platform building, the exits, the capital discipline, the turnarounds, the sector focus?
+- Use PE vocabulary: "portfolio companies", "deployment", "value creation", "exit", "carry".
+- Tone: analytical, like a shareholder letter. Not promotional.
+- The ARCHETYPE label is a classification, not a narrative mandate. Let the actual numbers drive the story.
+- If the holdco went bankrupt, frame as a post-mortem — what went wrong, not what went right.
+- Use ONLY the real data provided. Do NOT invent companies, names, or numbers.
+- Respond with just the thesis text, no quotes, labels, or formatting."
+`;
+
+exports[`real client requests produce unchanged prompts > thesis: holdco run with exits and every observation 1`] = `
+"You are writing a concise strategy debrief for a holding company simulation game. This is the Investment Thesis section — a 2-3 sentence analytical summary of how the player built and managed their portfolio.
+
+HOLDCO: O'Brien & Sons Holdings
+ARCHETYPE: turnaround specialist
+GRADE: B (72/100)
+DURATION: 20 years (full game)
+
+PORTFOLIO STATS:
+- Acquisitions: 12 total, 5 ending portfolio
+- Sells/Exits: 7
+- Platforms: 2 forged, 1 active
+- Tuck-ins: 3
+- Avg hold period: 8.4yr
+- Avg multiple paid: 5.3x
+- Sectors: 2 ending (3 all-time)
+
+FINANCIALS:
+- FEV: $1.2B
+- Total invested: $20.0M
+- Total shareholder return: $1.2B
+- Portfolio MOIC: 3.42x
+- Distributions: $5.3M
+- Peak leverage: 4.7x
+
+EXITS (7 total, $48.3M proceeds) (showing top 5 of 7):
+  - Miller's HVAC #1 (Ohio) (homeServices): 1.2x MOIC, held 1yr
+  - Miller's HVAC #2 (Ohio) (homeServices): 2.2x MOIC, held 2yr
+  - Miller's HVAC #3 (Ohio) (homeServices): 3.2x MOIC, held 3yr
+  - Miller's HVAC #4 (Ohio) (homeServices): 4.2x MOIC, held 4yr
+  - Miller's HVAC #5 (Ohio) (homeServices): 5.2x MOIC, held 5yr
+
+KEY OBSERVATIONS:
+- Active seller — exited 7 of 12 acquisitions
+- Forged 2 integrated platforms
+- 3 turnarounds attempted (67% success)
+- 2 counter-cyclical acquisitions during recessions
+- Survived a restructuring event
+- Used rollover equity in 2 deals
+- 3 tuck-in acquisitions
+- $5.3M distributed to shareholders
+- Peaked at 4.7x leverage — aggressive capital structure
+- Operated across 3 sectors over time, ending with 2
+- 3.4x MOIC — exceptional capital efficiency
+- Avg hold of 8.4yr despite 7 exits — patient seller
+
+WRITING RULES:
+- Write exactly 2-3 sentences. Under 85 words total.
+- Be SPECIFIC and ACCURATE — reference actual numbers from the data above. Do not contradict the data.
+- If the player sold businesses, acknowledge the exits. If they never sold, note the permanent hold approach. Do NOT claim "never sold" when exits clearly happened.
+- Capture the defining strategic narrative: what made this run distinctive? Was it the platform building, the exits, the capital discipline, the turnarounds, the sector focus?
+- Use holdco vocabulary: "businesses", "acquisitions", "portfolio", "equity value".
+- Tone: analytical, like a shareholder letter. Not promotional.
+- The ARCHETYPE label is a classification, not a narrative mandate. Let the actual numbers drive the story.
+- If the holdco went bankrupt, frame as a post-mortem — what went wrong, not what went right.
+- Use ONLY the real data provided. Do NOT invent companies, names, or numbers.
+- Respond with just the thesis text, no quotes, labels, or formatting."
+`;

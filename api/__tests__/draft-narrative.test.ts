@@ -6,7 +6,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createMockReqRes } from './helpers.js';
 
 vi.mock('../_lib/adminAuth.js', () => ({ verifyAdminToken: vi.fn() }));
-vi.mock('../_lib/ai.js', () => ({
+vi.unmock('../_lib/rateLimit.js'); // the prompt guards need the real sanitizeString
+vi.mock('../_lib/ai.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../_lib/ai.js')>()),
   ANTHROPIC_API_KEY: 'test-key',
   AI_MODEL: 'claude-haiku-4-5',
   callAnthropic: vi.fn(),

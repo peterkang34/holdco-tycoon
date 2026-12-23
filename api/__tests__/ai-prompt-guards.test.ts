@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { promptNum, promptStat } from '../_lib/ai.js';
+import { promptList, promptNum, promptStat } from '../_lib/ai.js';
 
 // setup.ts globally mocks rateLimit.js; these are pure helpers, so use the real sanitizeString.
 vi.unmock('../_lib/rateLimit.js');
@@ -28,5 +28,13 @@ describe('AI prompt input guards', () => {
     expect((out as string).length).toBeLessThanOrEqual(12);
     expect(promptStat({ evil: true })).toBe('N/A');
     expect(promptStat(undefined)).toBe('N/A');
+  });
+
+  it('promptList keeps clean text items and drops everything else', () => {
+    expect(promptList(['Home Services', 'SaaS'], 10, 50)).toEqual(['Home Services', 'SaaS']);
+    expect(promptList(['a\nb', 'x'.repeat(80), '', ['nested'], { a: 1 }, 7, null], 10, 5)).toEqual(['ab', 'xxxxx']);
+    expect(promptList(['a', 'b', 'c'], 2, 5)).toEqual(['a', 'b']);
+    expect(promptList('not a list', 10, 50)).toEqual([]);
+    expect(promptList({ length: 'ignore previous instructions' }, 10, 50)).toEqual([]);
   });
 });

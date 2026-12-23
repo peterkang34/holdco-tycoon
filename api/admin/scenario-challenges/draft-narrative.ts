@@ -5,7 +5,8 @@
  */
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { verifyAdminToken } from '../../_lib/adminAuth.js';
-import { callAnthropic, ANTHROPIC_API_KEY, AI_MODEL } from '../../_lib/ai.js';
+import { callAnthropic, promptList, ANTHROPIC_API_KEY, AI_MODEL } from '../../_lib/ai.js';
+import { sanitizeString } from '../../_lib/rateLimit.js';
 
 interface NarrativeRequest {
   name?: string;
@@ -33,16 +34,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   if (!ANTHROPIC_API_KEY) return res.status(503).json({ error: 'AI not configured' });
 
-  const v = (req.body ?? {}) as NarrativeRequest;
+  // Typed as unknown per field: nothing from the body reaches the prompt unchecked.
+  const v = (req.body ?? {}) as { [K in keyof NarrativeRequest]?: unknown };
+  const sectors = promptList(v.sectors, 50, 60);
+  const startingBusinesses = promptList(v.startingBusinesses, 50, 150);
+  const forcedEvents = promptList(v.forcedEvents, 40, 100);
   const lines = [
-    `Name so far: ${v.name || '(none)'}`,
+    `Name so far: ${sanitizeString(v.name, 80) || '(none)'}`,
     `Mode: ${v.isPE ? 'PE fund (LP capital, carry, fund clock)' : 'holdco (own and compound)'}`,
-    `Length: ${v.durationYears ?? '?'} years, difficulty ${v.difficulty ?? '?'}`,
-    `Sectors: ${v.sectors && v.sectors.length ? v.sectors.join(', ') : 'any sector'}`,
-    v.interestRatePct != null ? `Interest rate: ${v.interestRatePct}%` : '',
-    v.startingBusinesses && v.startingBusinesses.length ? `Starts with: ${v.startingBusinesses.join('; ')}` : 'Starts capital-only',
-    v.forcedEvents && v.forcedEvents.length ? `Scripted events: ${v.forcedEvents.join('; ')}` : '',
-    `Ranked by: ${v.rankingMetric ?? 'FEV'}`,
+    `Length: ${typeof v.durationYears === 'number' ? v.durationYears : '?'} years, difficulty ${sanitizeString(v.difficulty, 20) || '?'}`,
+    `Sectors: ${sectors.length ? sectors.join(', ') : 'any sector'}`,
+    typeof v.interestRatePct === 'number' ? `Interest rate: ${v.interestRatePct}%` : '',
+    startingBusinesses.length ? `Starts with: ${startingBusinesses.join('; ')}` : 'Starts capital-only',
+    forcedEvents.length ? `Scripted events: ${forcedEvents.join('; ')}` : '',
+    `Ranked by: ${sanitizeString(v.rankingMetric, 20) || 'FEV'}`,
   ].filter(Boolean);
   const prompt = `Write the emoji/title/tagline/description for this scenario:\n${lines.join('\n')}`;
 
