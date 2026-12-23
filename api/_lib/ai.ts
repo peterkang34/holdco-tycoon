@@ -49,6 +49,15 @@ export function promptStat(value: unknown): string | number {
 }
 
 /**
+ * For lists of short text. Non-arrays become [], non-string and blank items are dropped,
+ * and each remaining item is sanitized and capped.
+ */
+export function promptList(value: unknown, maxItems: number, maxLength: number): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, maxItems).map(item => sanitizeString(item, maxLength)).filter(Boolean);
+}
+
+/**
  * Validate an incoming AI request: POST-only, API key, rate limit, body size.
  * Returns true if the request is INVALID (caller should return early).
  * Returns false if the request is valid and the handler should proceed.

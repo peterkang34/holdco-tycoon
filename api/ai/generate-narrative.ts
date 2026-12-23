@@ -1,12 +1,34 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { sanitizeString } from '../_lib/rateLimit.js';
-import { validateAIRequest, callAnthropic } from '../_lib/ai.js';
+import { validateAIRequest, callAnthropic, promptList, promptNum } from '../_lib/ai.js';
 
 type NarrativeType = 'event' | 'business_update' | 'year_chronicle';
 
 interface NarrativeRequest {
   type: NarrativeType;
   context: Record<string, unknown>;
+}
+
+/** Context fields the client sends as numbers. Everything else is text or a boolean flag. */
+const NUMERIC_CONTEXT_KEYS = new Set([
+  'year', 'portfolioCount', 'platformCount', 'totalBoltOns', 'yearsOwned', 'quality', 'boltOnCount',
+]);
+
+/**
+ * Copy the client context, keeping only shapes that are safe to interpolate: numbers, booleans and
+ * sanitized text. Text keeps a 200-char cap (not promptStat's 12) because money strings, action
+ * summaries and tone guidance are legitimately long. Objects and arrays are dropped, except
+ * allBusinessNames, the one list the client sends.
+ */
+function sanitizeContext(raw: Record<string, unknown>): Record<string, unknown> {
+  const context: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (NUMERIC_CONTEXT_KEYS.has(key)) context[key] = promptNum(value);
+    else if (key === 'allBusinessNames') context[key] = promptList(value, 30, 100);
+    else if (typeof value === 'string') context[key] = sanitizeString(value, 200);
+    else if (typeof value === 'number' || typeof value === 'boolean') context[key] = value;
+  }
+  return context;
 }
 
 function buildEventPrompt(context: Record<string, unknown>): string {
@@ -207,25 +229,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (await validateAIRequest(req, res)) return;
 
   try {
-    const { type, context } = req.body as NarrativeRequest;
+    const { type, context: rawContext } = req.body as NarrativeRequest;
 
-    if (!type || !context) {
+    if (!type || !rawContext || typeof rawContext !== 'object') {
       return res.status(400).json({ error: 'Missing type or context' });
     }
 
-    // Sanitize all string context values to prevent prompt injection
-    for (const key of Object.keys(context)) {
-      if (typeof context[key] === 'string') {
-        context[key] = sanitizeString(context[key], 200);
-      }
-    }
-
-    // Cap allBusinessNames to prevent prompt inflation
-    if (Array.isArray(context.allBusinessNames)) {
-      context.allBusinessNames = (context.allBusinessNames as string[]).slice(0, 30).map(
-        (n: string) => (typeof n === 'string' ? n.slice(0, 100) : '')
-      );
-    }
+    const context = sanitizeContext(rawContext);
 
     let prompt: string;
     switch (type) {

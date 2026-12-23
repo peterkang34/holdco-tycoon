@@ -43,7 +43,7 @@ Merging to `main` deploys to production if the change touches `src/`, `api/`, or
 - Secret and token checks must fail when either side is missing. Test that a value exists before comparing it. With `CRON_SECRET` unset, `Bearer undefined` used to pass. A claim with no token matched entries that had none, so a player could take someone else's game. Check a token's format too.
 - Compare passwords with `timingSafeEqual` on SHA-256 digests, as in `api/admin/verify.ts`.
 - Admin endpoints use `verifyAdminToken`. Player endpoints use `getPlayerIdFromToken`.
-- Don't put raw request fields into an AI prompt. Use the helpers: `promptNum` for numbers and money, `promptStat` for short stats that may be a number or text, and `sanitizeString` for other text.
+- Don't put raw request fields into an AI prompt. Use the helpers: `promptNum` for numbers and money, `promptStat` for short stats that may be a number or text, `promptList` for arrays of short text, and `sanitizeString` for other text.
 - Player AI endpoints must call `validateAIRequest`. It applies the per-IP limit and a daily cap on calls across all players, 20,000 unless `AI_DAILY_CALL_LIMIT` is set. Over the cap it returns a 503, and the game carries on without AI text.
 - Player features use the cheaper model, `AI_MODEL` in `api/_lib/ai.ts`, because they run on every game. `AI_MODEL_STRUCTURED` is for admin tools. Longer prompts need longer timeouts.
 - KV sorted sets return entries as strings or as objects. Read leaderboard entries with `parseLeaderboardMember()`, and test both forms.

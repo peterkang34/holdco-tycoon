@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { verifyAdminToken } from '../_lib/adminAuth.js';
 import { supabaseAdmin } from '../_lib/supabaseAdmin.js';
-import { callAnthropic, formatMoneyForPrompt } from '../_lib/ai.js';
+import { callAnthropic, formatMoneyForPrompt, promptNum, promptStat } from '../_lib/ai.js';
 import { sanitizeString } from '../_lib/rateLimit.js';
 
 /**
@@ -50,9 +50,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     for (const game of peOnly) {
       const s = game.strategy as Record<string, any>;
-      const grossMoic = s.grossMoic ?? 'N/A';
+      // strategy is player-submitted JSON that game-history/save stores without type checks
+      const grossMoic = promptStat(s.grossMoic);
       const netIrr = typeof s.netIrr === 'number' ? `${(s.netIrr * 100).toFixed(1)}%` : 'N/A';
-      const carry = s.carryEarned ?? 0;
+      const carry = promptNum(s.carryEarned);
       const lpSat = typeof s.lpSatisfaction === 'number' ? s.lpSatisfaction : 'N/A';
       const lpMood = typeof s.lpSatisfaction === 'number'
         ? (s.lpSatisfaction >= 80 ? 'Delighted' : s.lpSatisfaction >= 70 ? 'Satisfied' : s.lpSatisfaction >= 40 ? 'Cautious' : 'At Risk')
@@ -61,13 +62,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const prompt = `You are an experienced PE fund advisor writing a post-mortem analysis of a 10-year PE fund simulation game. Analyze the GP's performance.
 
 FUND: ${sanitizeString(game.holdco_name, 50)}
-GRADE: ${game.grade} (${game.score}/100)
+GRADE: ${promptStat(game.grade)} (${promptStat(game.score)}/100)
 GROSS MOIC: ${grossMoic}x | NET IRR: ${netIrr} | CARRY EARNED: ${formatMoneyForPrompt(carry)}
 LP SATISFACTION: ${lpSat}/100 (${lpMood})
-BUSINESSES: ${game.business_count} at peak | ACQUISITIONS: ${s.totalAcquisitions ?? 'N/A'} | EXITS: ${s.totalSells ?? 'N/A'}
-PLATFORMS FORGED: ${s.platformsForged ?? 0} | PEAK LEVERAGE: ${s.peakLeverage ?? 'N/A'}x
+BUSINESSES: ${promptStat(game.business_count)} at peak | ACQUISITIONS: ${promptStat(s.totalAcquisitions)} | EXITS: ${promptStat(s.totalSells)}
+PLATFORMS FORGED: ${promptNum(s.platformsForged)} | PEAK LEVERAGE: ${promptStat(s.peakLeverage)}x
 RESTRUCTURED: ${game.has_restructured ? 'Yes' : 'No'}
-EV: ${formatMoneyForPrompt(game.enterprise_value)} | FEV: ${formatMoneyForPrompt(game.founder_equity_value)}
+EV: ${formatMoneyForPrompt(promptNum(game.enterprise_value))} | FEV: ${formatMoneyForPrompt(promptNum(game.founder_equity_value))}
 
 PE BENCHMARKS: Top quartile = 2.0x+ MOIC / 20%+ IRR. Median = 1.5-1.8x. Bottom quartile < 1.3x.
 
