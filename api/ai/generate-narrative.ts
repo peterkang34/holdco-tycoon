@@ -14,10 +14,17 @@ const NUMERIC_CONTEXT_KEYS = new Set([
   'year', 'portfolioCount', 'platformCount', 'totalBoltOns', 'yearsOwned', 'quality', 'boltOnCount',
 ]);
 
+const DEFAULT_TEXT_LIMIT = 200;
+/**
+ * A year with several deals, sales and improvements describes itself in up to about 1,000 characters.
+ * At 200, the end of the list (debt paydown, distributions, buybacks) never reached the prompt.
+ */
+const ACTIONS_TEXT_LIMIT = 1000;
+
 /**
  * Copy the client context, keeping only shapes that are safe to interpolate: numbers, booleans and
- * sanitized text. Text keeps a 200-char cap (not promptStat's 12) because money strings, action
- * summaries and tone guidance are legitimately long. Objects and arrays are dropped, except
+ * sanitized text. Text keeps a 200-char cap (not promptStat's 12) because money strings and tone
+ * guidance are legitimately long, and the year's action list gets a longer one. Objects and arrays are dropped, except
  * allBusinessNames, the one list the client sends.
  */
 function sanitizeContext(raw: Record<string, unknown>): Record<string, unknown> {
@@ -25,7 +32,9 @@ function sanitizeContext(raw: Record<string, unknown>): Record<string, unknown> 
   for (const [key, value] of Object.entries(raw)) {
     if (NUMERIC_CONTEXT_KEYS.has(key)) context[key] = promptNum(value);
     else if (key === 'allBusinessNames') context[key] = promptList(value, 30, 100);
-    else if (typeof value === 'string') context[key] = sanitizeString(value, 200);
+    else if (typeof value === 'string') {
+      context[key] = sanitizeString(value, key === 'actions' ? ACTIONS_TEXT_LIMIT : DEFAULT_TEXT_LIMIT);
+    }
     else if (typeof value === 'number' || typeof value === 'boolean') context[key] = value;
   }
   return context;
