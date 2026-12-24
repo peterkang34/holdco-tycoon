@@ -53,7 +53,7 @@ export function makePlaybook({ pe = false } = {}): PlaybookData {
   };
 }
 
-/** A busy year: the actions summary runs past the endpoint's 200-char cap, as it does in real games. */
+/** A busy year: the actions summary runs past the 200-char cap that applies to other text fields. */
 const busyYear = [
   { type: 'acquire', round: 5, details: { businessName: 'Apex Plumbing & Drain', sector: 'homeServices', cost: 4200 } },
   { type: 'acquire_tuck_in', round: 5, details: { businessName: "Miller's HVAC (Ohio)", sector: 'homeServices', cost: 1800 } },

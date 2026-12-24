@@ -79,6 +79,16 @@ describe('real client requests produce unchanged prompts', () => {
     },
   );
 
+  it.each(['holdco', 'familyOffice', 'peFund'] as const)(
+    'narrative: a busy year reaches the prompt in full (%s)',
+    async (mode) => {
+      const context = buildChronicleContext(chronicleStates[mode]());
+      expect(context.actions!.length).toBeGreaterThan(200);
+      expect(context.actions).toMatch(/Distributed \$500k to owners\.$/);
+      expect(await promptFor(narrativeHandler, () => generateYearChronicle(context))).toContain(context.actions);
+    },
+  );
+
   it('admin scenario draft: filled in and blank', async () => {
     for (const body of [scenarioSummary, { name: 'New Scenario', difficulty: 'easy', durationYears: 20, isPE: false, sectors: [], startingBusinesses: [], forcedEvents: [], rankingMetric: 'fev' }, {}]) {
       const { req, res } = createMockReqRes({ method: 'POST', body });

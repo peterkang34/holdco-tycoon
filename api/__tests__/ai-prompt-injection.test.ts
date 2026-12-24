@@ -161,6 +161,16 @@ describe('generate-narrative', () => {
     expect(prompt).not.toContain('[object Object]');
   });
 
+  it('caps the action list at 1,000 characters and other text at 200', async () => {
+    const { type, context } = requests.holdco();
+    const prompt = await promptFrom(narrativeHandler, {
+      type,
+      context: { ...context, actions: 'y'.repeat(2000), concerns: 'z'.repeat(2000) },
+    });
+    expect(prompt.match(/y{50,}/)![0]).toHaveLength(1000);
+    expect(prompt.match(/z{50,}/)![0]).toHaveLength(200);
+  });
+
   it('rejects a context that is not an object', async () => {
     const { req, res, getResponse } = createMockReqRes({ method: 'POST', body: { type: 'event', context: MARK } });
     await narrativeHandler(req, res);

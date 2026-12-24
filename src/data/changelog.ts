@@ -13,6 +13,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: 'December 23, 2026',
+    title: 'Fuller Yearly Summaries',
+    sections: [
+      {
+        heading: 'Yearly Summary',
+        items: [
+          'Fixed a bug where the AI-written yearly summary could miss some of what you did in a busy year. The list of your actions was cut short, so later items such as paying down debt, distributions, and buybacks were left out. The full list is now used.',
+        ],
+      },
+    ],
+  },
+  {
     date: 'June 10, 2026',
     title: 'Platform Fixes',
     sections: [
